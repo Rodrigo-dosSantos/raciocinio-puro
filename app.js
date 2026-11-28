@@ -2,13 +2,22 @@
  * Raciocínio Puro — lógica da aplicação.
  * - Renderiza exercícios e navegação.
  * - Executa o código do usuário em um Web Worker (com timeout de 3s).
- * - Salva código e progresso no localStorage.
+ * - Salva código e progresso no localStorage e Supabase (se logado).
  */
 (function () {
   "use strict";
 
   const STORAGE_KEY = "raciocinio-puro-v1";
   const TIMEOUT_MS = 3000;
+
+  // Configurações Supabase
+  const SUPABASE_URL = "https://wxihlegbsunywyidobnk.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4aWhsZWdic3VueXd5aWRvYm5rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjIyMDQsImV4cCI6MjExMTQzODIwNH0.ylNfk4nWF2qM-jECraFopjGm968toXC5TJdf1Zye8IY";
+  
+  let supabase = null;
+  if (window.supabase) {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
 
   const els = {
     nav: document.getElementById("exercise-nav"),
@@ -31,11 +40,18 @@
     prevBtn: document.getElementById("prev-btn"),
     nextBtn: document.getElementById("next-btn"),
     pagerText: document.getElementById("pager-text"),
+    // Auth
+    loginBtn: document.getElementById("login-btn"),
+    logoutBtn: document.getElementById("logout-btn"),
+    emailInput: document.getElementById("email-input"),
+    userInfo: document.getElementById("user-info"),
+    loginForm: document.getElementById("login-form"),
+    userEmail: document.getElementById("user-email")
   };
 
   /* ---------------- Estado ---------------- */
 
-  function loadState() {
+  function loadLocalState() {
     const base = { codes: {}, done: [], current: 0 };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -64,32 +80,119 @@
     }
   }
 
-  const state = loadState();
+  let state = loadLocalState();
+  let user = null;
   let runId = 0;
   let saveTimer = null;
 
-  function saveState() {
+  function saveLocalState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {}
+  }
+
+  /* ---------------- Supabase Sync ---------------- */
+
+  async function syncFromSupabase() {
+    if (!supabase || !user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('user_progress')
+        .select('exercise_id, code, completed');
+
+      if (error) throw error;
+
+      if (data) {
+        data.forEach(item => {
+          const exId = parseInt(item.exercise_id);
+          if (item.code) state.codes[exId] = item.code;
+          if (item.completed && !state.done.includes(exId)) {
+            state.done.push(exId);
+          }
+        });
+        saveLocalState();
+        openExercise(state.current, false);
+      }
     } catch (err) {
-      /* armazenamento indisponível (modo privado etc.) */
+      console.error("Erro ao sincronizar do Supabase:", err);
     }
   }
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  async function syncToSupabase(exerciseId) {
+    if (!supabase || !user) return;
+
+    const code = state.codes[exerciseId] || "";
+    const completed = state.done.includes(exerciseId);
+
+    try {
+      const { error } = await supabase
+        .from('user_progress')
+        .upsert({
+          user_id: user.id,
+          exercise_id: exerciseId.toString(),
+          code: code,
+          completed: completed,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id, exercise_id' });
+
+      if (error) throw error;
+    } catch (err) {
+      console.error("Erro ao salvar no Supabase:", err);
+    }
+  }
+
+  /* ---------------- Auth ---------------- */
+
+  async function handleLogin() {
+    const email = els.emailInput.value.trim();
+    if (!email) return alert("Por favor, digite seu e-mail.");
+
+    els.loginBtn.disabled = true;
+    els.loginBtn.textContent = "Enviando...";
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: window.location.href
+      }
+    });
+
+    if (error) {
+      alert("Erro ao enviar link mágico: " + error.message);
+      els.loginBtn.disabled = false;
+      els.loginBtn.textContent = "Entrar";
+    } else {
+      alert("Link mágico enviado! Verifique seu e-mail para entrar.");
+      els.emailInput.value = "";
+      els.loginBtn.disabled = false;
+      els.loginBtn.textContent = "Entrar";
+    }
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+  }
+
+  if (supabase) {
+    supabase.auth.onAuthStateChange((event, session) => {
+      user = session?.user || null;
+      if (user) {
+        els.userEmail.textContent = user.email;
+        els.userInfo.style.display = "flex";
+        els.loginForm.style.display = "none";
+        syncFromSupabase();
+      } else {
+        els.userInfo.style.display = "none";
+        els.loginForm.style.display = "block";
+        state = loadLocalState();
+        openExercise(state.current, false);
+      }
+    });
   }
 
   /* ---------------- Verificação de código ---------------- */
 
-  /**
-   * Executa o código do usuário e compara o retorno com os testes.
-   * Função pura (sem DOM) para poder rodar também dentro do Worker.
-   */
   function runChecks(payload) {
     const data = payload || {};
     const code = String(data.code || "");
@@ -222,7 +325,7 @@
     if (index < 0 || index >= EXERCISES.length) return;
 
     state.current = index;
-    saveState();
+    saveLocalState();
 
     const exercise = EXERCISES[state.current];
 
@@ -266,6 +369,14 @@
     if (shouldScroll) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function showError(message) {
@@ -348,7 +459,8 @@
   function markDone(id) {
     if (!state.done.includes(id)) {
       state.done.push(id);
-      saveState();
+      saveLocalState();
+      syncToSupabase(id);
       updateProgress();
       renderNav();
     }
@@ -366,7 +478,12 @@
     const code = els.code.value;
 
     state.codes[exercise.id] = code;
-    saveState();
+    saveLocalState();
+    // Salva código intermediário se logado
+    if (user) {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => syncToSupabase(exercise.id), 1000);
+    }
 
     if (!code.trim()) {
       showError("Escreva seu código antes de executar os testes.");
@@ -457,8 +574,6 @@
       if (settled) return;
       stop();
       if (token !== runId) return;
-      // O Worker pode estar indisponível (ex.: página aberta via file://).
-      // Nesse caso, executa localmente como alternativa.
       runFallback();
     };
 
@@ -476,10 +591,17 @@
   els.prevBtn.addEventListener("click", () => openExercise(state.current - 1, true));
   els.nextBtn.addEventListener("click", () => openExercise(state.current + 1, true));
 
+  els.loginBtn.addEventListener("click", handleLogin);
+  els.logoutBtn.addEventListener("click", handleLogout);
+
   els.code.addEventListener("input", () => {
-    state.codes[EXERCISES[state.current].id] = els.code.value;
+    const exId = EXERCISES[state.current].id;
+    state.codes[exId] = els.code.value;
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveState, 300);
+    saveTimer = setTimeout(() => {
+      saveLocalState();
+      if (user) syncToSupabase(exId);
+    }, 500);
   });
 
   els.code.addEventListener("keydown", (event) => {
@@ -521,7 +643,8 @@
     const exercise = EXERCISES[state.current];
     els.code.value = exercise.starter;
     state.codes[exercise.id] = exercise.starter;
-    saveState();
+    saveLocalState();
+    if (user) syncToSupabase(exercise.id);
     els.results.hidden = true;
     els.results.innerHTML = "";
     els.solutionPanel.hidden = true;

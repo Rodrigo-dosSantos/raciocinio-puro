@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -21,6 +22,18 @@
         <p>10 exercícios de lógica de programação</p>
       </div>
     </div>
+    
+    <div id="auth-container" class="auth-wrapper">
+      <div id="user-info" style="display: none;">
+        <span id="user-email"></span>
+        <button type="button" id="logout-btn" class="btn ghost">Sair</button>
+      </div>
+      <div id="login-form">
+        <input type="email" id="email-input" placeholder="seu@email.com" class="auth-input">
+        <button type="button" id="login-btn" class="btn primary">Entrar</button>
+      </div>
+    </div>
+
     <div class="progress-wrap">
       <div class="progress-label">
         <span id="progress-text">0 de 10 concluídos</span>
@@ -88,7 +101,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Seu progresso e seu código ficam salvos apenas neste navegador.</p>
+    <p>Faça login para sincronizar seu progresso entre dispositivos.</p>
   </footer>
 
   <script src="exercises.js"></script>

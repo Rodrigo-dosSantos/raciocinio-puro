@@ -29,6 +29,70 @@
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+.auth-wrapper {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.auth-input {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  width: 200px;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+#user-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  justify-content: space-between;
+}
+
+#user-email {
+  font-size: 0.9rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+#login-form {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .auth-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  #login-form {
+    flex-direction: column;
+  }
+  
+  .auth-input {
+    width: 100%;
+  }
+}
+
+
 * {
   box-sizing: border-box;
 }
