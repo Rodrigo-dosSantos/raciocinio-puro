@@ -175,20 +175,32 @@
   }
 
   if (supabase) {
-    supabase.auth.onAuthStateChange((event, session) => {
-      user = session?.user || null;
-      if (user) {
-        els.userEmail.textContent = user.email;
-        els.userInfo.style.display = "flex";
-        els.loginForm.style.display = "none";
-        syncFromSupabase();
-      } else {
-        els.userInfo.style.display = "none";
-        els.loginForm.style.display = "block";
-        state = loadLocalState();
-        openExercise(state.current, false);
+    // Tenta recuperar sessão atual imediatamente
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        user = session.user;
+        updateUIForUser();
       }
     });
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      user = session?.user || null;
+      updateUIForUser();
+    });
+  }
+
+  function updateUIForUser() {
+    if (user) {
+      els.userEmail.textContent = user.email;
+      els.userInfo.style.display = "flex";
+      els.loginForm.style.display = "none";
+      syncFromSupabase();
+    } else {
+      els.userInfo.style.display = "none";
+      els.loginForm.style.display = "block";
+      state = loadLocalState();
+      openExercise(state.current, false);
+    }
   }
 
   /* ---------------- Verificação de código ---------------- */
