@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>Raciocínio Puro — Exercícios de Lógica de Programação</title>
+  <meta name="description" content="Pratique lógica de programação com 10 exercícios interativos no navegador." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234f46e5'/%3E%3Ctext x='50' y='69' font-size='50' text-anchor='middle' fill='white' font-family='monospace'%3E%7B%7D%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">{ }</div>
+      <div class="brand-text">
+        <h1>Raciocínio Puro</h1>
+        <p>10 exercícios de lógica de programação</p>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">0 de 10 concluídos</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div
+        class="progress-bar"
+        id="progress-bar"
+        role="progressbar"
+        aria-label="Progresso dos exercícios"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="exercise-nav" id="exercise-nav" aria-label="Lista de exercícios"></nav>
+
+  <main>
+    <article class="card">
+      <div class="meta">
+        <span class="chip-ex" id="ex-number">Exercício 1</span>
+        <span class="level" id="ex-level">Iniciante</span>
+      </div>
+      <h2 id="ex-title"></h2>
+      <p class="statement" id="ex-statement"></p>
+      <div class="examples" id="ex-examples"></div>
+
+      <div class="editor">
+        <div class="editor-bar">
+          <span class="dot red" aria-hidden="true"></span>
+          <span class="dot yellow" aria-hidden="true"></span>
+          <span class="dot green" aria-hidden="true"></span>
+          <span class="editor-name" id="editor-name">exercicio-1.js</span>
+          <span class="editor-hint">Ctrl + Enter para executar</span>
+        </div>
+        <textarea
+          id="code"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          aria-label="Editor de código"
+        ></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="run-btn">▶ Executar testes</button>
+        <button type="button" class="btn ghost" id="solution-btn" aria-expanded="false" aria-controls="solution-panel">Ver solução</button>
+        <button type="button" class="btn ghost" id="reset-btn">Restaurar código</button>
+      </div>
+
+      <div class="results" id="results" aria-live="polite" hidden></div>
+      <div class="solution-panel" id="solution-panel" hidden></div>
+    </article>
+
+    <nav class="pager" aria-label="Navegação entre exercícios">
+      <button type="button" class="btn ghost" id="prev-btn">← Anterior</button>
+      <span class="pager-text" id="pager-text">1 / 10</span>
+      <button type="button" class="btn primary-soft" id="next-btn">Próximo →</button>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <p>Seu progresso e seu código ficam salvos apenas neste navegador.</p>
+  </footer>
+
+  <script src="exercises.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
