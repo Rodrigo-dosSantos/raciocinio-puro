@@ -46,7 +46,8 @@
     emailInput: document.getElementById("email-input"),
     userInfo: document.getElementById("user-info"),
     loginForm: document.getElementById("login-form"),
-    userEmail: document.getElementById("user-email")
+    userEmail: document.getElementById("user-email"),
+    syncStatus: document.getElementById("sync-status")
   };
 
   /* ---------------- Estado ---------------- */
@@ -192,10 +193,12 @@
   function updateUIForUser() {
     if (user) {
       els.userEmail.textContent = user.email;
+      els.syncStatus.classList.add('online');
       els.userInfo.style.display = "flex";
       els.loginForm.style.display = "none";
       syncFromSupabase();
     } else {
+      els.syncStatus?.classList.remove('online');
       els.userInfo.style.display = "none";
       els.loginForm.style.display = "block";
       state = loadLocalState();

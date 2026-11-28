@@ -29,6 +29,17 @@
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+.status-indicator {
+  color: var(--muted-2);
+  font-size: 10px;
+  transition: color 0.3s ease;
+}
+
+.status-indicator.online {
+  color: var(--success);
+  text-shadow: 0 0 8px var(--success-soft);
+}
+
 .auth-wrapper {
   margin-top: 1rem;
   padding: 1rem;
@@ -78,7 +89,18 @@
 }
 
 @media (max-width: 600px) {
-  .auth-wrapper {
+  .status-indicator {
+  color: var(--muted-2);
+  font-size: 10px;
+  transition: color 0.3s ease;
+}
+
+.status-indicator.online {
+  color: var(--success);
+  text-shadow: 0 0 8px var(--success-soft);
+}
+
+.auth-wrapper {
     flex-direction: column;
     align-items: stretch;
   }
